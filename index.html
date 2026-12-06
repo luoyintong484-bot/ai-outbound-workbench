@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,">
+<title>AI 出海工作台 Demo</title>
+
+<style>
+:root{
+  --bg:#f4f5f3; --surface:#ffffff; --surface2:#eef1ee; --line:#dde2dd;
+  --text:#141a17; --muted:#64706a; --accent:#0f766e; --accent2:#b45309;
+  --ok:#15803d; --okbg:#dcfce7; --fail:#b91c1c; --failbg:#fee2e2; --warn:#92400e; --warnbg:#fef3c7;
+  --radius:14px;
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#0e1210;--surface:#171c19;--surface2:#1f2622;--line:#2a332e;--text:#e8edea;--muted:#9aa8a0;--accent:#2dd4bf;--accent2:#fbbf24;--okbg:#052e16;--failbg:#450a0a;--warnbg:#451a03}
+}
+*{box-sizing:border-box} body{margin:0;font-family:"Noto Sans SC",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+a{color:var(--accent)}
+button{cursor:pointer}
+.top{max-width:1440px;margin:0 auto;padding:20px 18px 0}
+.topbar{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-start}
+h1{font-size:32px;line-height:1.05;margin:0;letter-spacing:-.02em;font-weight:900}
+h1 span{color:var(--accent)}
+.tagline{color:var(--muted);margin-top:6px;font-size:15px;max-width:640px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.badge{font-size:12px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-weight:600}
+.badge.demo{background:#fef3c7;color:#92400e;border-color:#fde68a}
+.layout{max-width:1440px;margin:16px auto 0;padding:0 18px 18px;display:grid;grid-template-columns:300px 1fr 380px;gap:14px;align-items:start}
+@media(max-width:1080px){.layout{grid-template-columns:280px 1fr}.col-right{grid-column:1/-1}}
+@media(max-width:680px){.layout{grid-template-columns:1fr} h1{font-size:26px}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+.card h3{margin:14px 0 8px;font-size:15px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);font-weight:700;padding:8px}
+.seg button.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px}
+.mono{font-family:"IBM Plex Mono",monospace;font-size:12px}
+.demo-note{background:var(--warnbg);color:var(--warn);border:1px dashed #d97706;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:700;margin-bottom:10px}
+.pipeline{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.pipe-btn{flex:1;min-width:86px;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--surface);padding:8px 6px;text-align:center}
+.pipe-btn b{display:block;font-size:13px} .pipe-btn span{font-size:11px;color:var(--muted)}
+.pipe-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)} .pipe-btn.active span{color:#ccfbf1}
+textarea,input,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;background:var(--surface);color:var(--text);font:inherit}
+textarea{min-height:110px;resize:vertical}
+.btn{min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:700}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.dark{background:var(--text);color:var(--bg)}
+.btn.danger{border-color:#fecaca;color:var(--fail)}
+.btn:active{transform:scale(.98)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.preset-grid{display:flex;gap:8px;flex-wrap:wrap}
+.preset{font-size:13px;padding:9px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);font-weight:600;min-height:38px}
+.preset.active{outline:2px solid var(--accent)}
+.kv{display:grid;grid-template-columns:92px 1fr;gap:6px 10px;font-size:13px;margin-top:10px}
+.kv dt{color:var(--muted)} .kv dd{margin:0;font-weight:600;word-break:break-word}
+.missing{background:var(--warnbg);border-radius:10px;padding:10px 12px;font-size:13px}
+.api-box{background:#0f172a;color:#e2e8f0;border-radius:12px;padding:12px;font-family:"IBM Plex Mono",monospace;font-size:12px;line-height:1.7;overflow:auto}
+.api-box em{color:#5eead4;font-style:normal}
+.zh-card{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:var(--surface2)}
+.zh-card p{margin:6px 0;font-size:13px}
+.check{ display:flex;gap:10px;padding:10px;border-radius:10px;margin-bottom:8px;font-size:13px;align-items:flex-start}
+.check.pass{background:var(--okbg)} .check.fail{background:var(--failbg)} .check.warn{background:var(--warnbg)}
+.check b{white-space:nowrap}
+.draft{white-space:pre-wrap;font-size:13.5px;line-height:1.7;min-height:220px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}
+.stat{background:var(--surface2);border-radius:12px;padding:10px} .stat b{font-size:20px;display:block}
+footer{max-width:1440px;margin:0 auto;padding:0 18px 28px;color:var(--muted);font-size:13px}
+footer .card{font-size:13px}
+label{font-size:13px;font-weight:700;display:block;margin:12px 0 6px}
+.small{font-size:12px;color:var(--muted)}
+.ai-badge{display:inline-flex;align-items:center;gap:6px;background:#111827;color:#fde68a;border:1px solid #374151;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.02em}
+.ai-badge i{width:8px;height:8px;background:#facc15;border-radius:50%;display:inline-block}
+.evidence{margin-top:10px;background:var(--surface2);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.7}
+.evidence b{color:var(--text)}
+.qbar{height:8px;background:var(--surface2);border-radius:999px;overflow:hidden;margin:6px 0 10px}
+.qbar i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .4s}
+.qrow{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+.queue-item{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;border:1px solid var(--line);background:var(--warnbg);border-radius:10px;padding:10px;margin-top:8px;font-size:13px}
+mark.loc{background:#fef08a;color:#713f12;padding:1px 4px;border-radius:4px;font-weight:700}
+@media(prefers-color-scheme:dark){mark.loc{background:#713f12;color:#fef08a}}
+.diff-table{width:100%;font-size:13px}
+.diff-table td{vertical-align:top}
+.success-box{background:var(--text);color:var(--bg);border-radius:14px;padding:14px}
+.success-box b{font-size:28px}
+.loc-note{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:700;margin:12px 0}
+@media(prefers-color-scheme:dark){.loc-note{background:#052e16;color:#a7f3d0;border-color:#065f46}}
+.funnel-bar{background:var(--text);color:var(--bg);border-radius:12px;padding:12px 14px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:14px}
+.funnel-bar b{font-size:22px}
+.lead-card{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px;background:var(--surface)}
+.lead-card.elim{opacity:.75;background:var(--surface2)}
+.lead-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:flex-start}
+.grade{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:800;border:1px solid var(--line)}
+.grade.A{background:var(--okbg)} .grade.B{background:#dbeafe} .grade.C{background:var(--warnbg)} .grade.F{background:var(--failbg)}
+.score3{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.score3 span{font-size:12px;background:var(--surface2);border:1px solid var(--line);padding:4px 8px;border-radius:999px;font-weight:700}
+.sig-btn{min-height:38px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:13px}
+.sig-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.reply-btn{min-height:40px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);font-weight:700;font-size:13px}
+.reply-btn.active{outline:2px solid var(--accent);background:var(--surface)}
+.rec-card{border:1.5px solid var(--accent);border-radius:12px;padding:12px;margin-top:8px}
+.rec-card.alt{border-color:var(--line)}
+.hypo-box{background:var(--warnbg);border-radius:10px;padding:10px 12px;font-size:13px;margin-top:8px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="topbar">
+    <div>
+      <h1>AI 出海工作台 <span>Demo</span></h1>
+      <p class="tagline"><b style="color:var(--text)">出海中间层：把 AI 变成可交付、可合规、可赚钱的业务</b><br>市场不缺 AI 功能，缺的是中间层。五节点成交工作流（找客→触达→解析→报价→跟进）之上，叠合规层、认知本地化层、质量层 —— 不编价格、不乱承诺认证、成功才收费。</p>
+      <div class="badges"><span class="badge demo">● 全部价格为 Demo 模拟数据</span><span class="badge">知乎黑客松 S3 · AI × 出海赛道</span><span class="badge">合规层 · 本地化层 · 质量层</span><span class="badge">首个落地场景：建材制造出海</span><span class="badge">引擎通用：制造 / 服务均可套用</span></div>
+    </div>
+    <div class="card" style="min-width:220px;padding:12px 14px"><div class="small">评委体验路径（约 90 秒）</div><b style="font-size:14px">解析一封询盘 → 看知乎核查 → 生成报价 → 触发护栏拦截</b><div class="small" style="margin-top:4px">中栏默认停在「解析」节点，直接点下方预置询盘即可开始。</div></div>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- LEFT -->
+  <aside class="col-left" style="display:grid;gap:14px">
+    <section class="card">
+      <h2>左栏 · 工厂资料库</h2>
+      <label style="margin-top:0">品类模板</label>
+      <div class="seg" role="tablist">
+        <button id="tplMfg" class="active" onclick="setTemplate('mfg')">🏭 防火装饰板<br><span style="font-weight:400;font-size:12px">制造出海模板</span></button>
+        <button id="tplSvc" onclick="setTemplate('svc')">💬 服务咨询<br><span style="font-weight:400;font-size:12px">服务出海模板</span></button>
+      </div>
+      <p class="small" id="tplDesc" style="margin-top:10px">当前：制造模板。解析字段、报价结构、护栏规则均按建材项目询盘设计。</p>
+
+      <h3 id="priceTitle">模拟价格表</h3>
+      <div class="demo-note">⚠ Demo 数据 — 非真实价格，仅用于演示报价生成逻辑</div>
+      <div id="priceTable"></div>
+      <p class="small" id="priceNote"></p>
+
+      <h3>认证资料卡</h3>
+      <div id="certCard"></div>
+    </section>
+
+    <section class="card">
+      <h2>已验证的业务基础（脱敏聚合）</h2>
+      <div class="stats">
+        <div class="stat"><b>49</b><span class="small">家目标公司<br>已核实*</span></div>
+        <div class="stat"><b>8</b><span class="small">张 CAD<br>节点图</span></div>
+        <div class="stat"><b>5</b><span class="small">节点<br>全链路</span></div>
+      </div>
+      <p class="small" style="margin-top:8px">* 仅展示聚合数字，不展示公司名称、联系人或邮箱。真实业务数据不进入比赛演示。</p>
+      <h3>资料库包含</h3>
+      <ul style="margin:6px 0;padding-left:18px;font-size:13px;line-height:1.9"><li>产品规格与节点图（可作触达饵料）</li><li>认证核查清单（按目标市场）</li><li>模拟价格表（正式版由工厂本地录入）</li><li>历史询盘结构（脱敏）</li></ul>
+    </section>
+
+    <section class="card">
+      <h2>重塑 · 三层横切能力（据 2026-12-03 市场调研）</h2>
+      <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.9">
+        <li><b>合规层：</b>市场准入 + AI 标识 + 宣传拦截 + 数据不出库。合规已从未来风险变成上线阻断。</li>
+        <li><b>认知本地化层：</b>语气、禁忌、单位、日期、免责声明成套重写，不是翻译。</li>
+        <li><b>质量层：</b>每份草稿出分、算成本、低分进人工接管队列，按成功任务计费。</li>
+      </ul>
+      <p class="small" style="margin-top:8px">避开红海：不做通用陪伴、单点生成、纯看板、全自主多 Agent。卖可验证闭环，不卖自主度。</p>
+    </section>
+
+    <section class="card">
+      <h2>技术说明 · API 接入点</h2>
+      <p style="font-size:13px">页面内所有模拟返回集中在代码的 <span class="mono">MOCK_LAYER</span> 层。正式接入时替换为：</p>
+      <div class="api-box">Authorization: Bearer &lt;Access Secret&gt;<br><em>GET</em> /api/v1/content/zhihu_search<br><em>GET</em> /api/v1/content/global_search<br><em>POST</em> /knowledge/*（私有知识库）</div>
+      <p class="small" style="margin-top:8px">密钥走环境变量，不进仓库。选手免费额度：知乎搜索 5000 次/天（以官方文档为准）。</p>
+    </section>
+  </aside>
+
+  <!-- CENTER -->
+  <section class="card col-center">
+    <h2>中栏 · 五节点流水线</h2>
+    <nav class="pipeline" aria-label="流水线节点">
+      <button class="pipe-btn" data-node="1" onclick="goNode(1)"><b>1 找客</b><span>Prospecting</span></button>
+      <button class="pipe-btn" data-node="2" onclick="goNode(2)"><b>2 触达</b><span>Outreach</span></button>
+      <button class="pipe-btn active" data-node="3" onclick="goNode(3)"><b>3 解析</b><span>Parse RFQ</span></button>
+      <button class="pipe-btn" data-node="4" onclick="goNode(4)"><b>4 报价草稿</b><span>Quotation</span></button>
+      <button class="pipe-btn" data-node="5" onclick="goNode(5)"><b>5 跟进</b><span>Follow-up</span></button>
+    </nav>
+
+    <!-- Node 1 -->
+    <div class="node-pane" id="pane1" hidden>
+      <h3 style="margin-top:0">节点 1 · 找客 — 两段式漏斗：先找对人，再筛会买的人</h3>
+      <p class="small">有用 ≠ 会买。第一段按 ICP（品类 × 客户类型 × 城市）找对人并核实证据；第二段只看购买信号，每家必须有一句「为什么会买」。全页为 Demo 模拟数据，公司名均为虚构。</p>
+      <div class="row"><select id="marketSel" style="flex:1"><option>阿联酋 · 迪拜</option><option>阿联酋 · 阿布扎比</option><option>沙特 · 利雅得</option><option>东南亚 · 新加坡</option></select><button class="btn primary" onclick="renderFunnel()">刷新漏斗</button></div>
+      <div class="funnel-bar" style="margin-top:12px"><span>候选 <b id="funnelTotal">8</b> 家</span><span>→</span><span>信号筛后 <b id="funnelFiltered">8</b> 家</span><span>→</span><span>A 级触达队列 <b id="funnelA">3</b> 家</span><span class="small" style="color:inherit;opacity:.85">三维分 = 适配度 × 信号强度 × 可达性，综合 ≥78 且未淘汰才进 A 级</span></div>
+
+      <h3>第一段 · 找对人 — 候选名单与 A–F 适配分</h3>
+      <p class="small">客户类型：A 精装/设计施工承包商 · B 经销商 · C 酒店/医院业主方 · D 设计/规格指定方 · E 总包/家具 · F 不适合（排除）。证据只认官网：邮箱看官网公布、业务看项目页，无官网不猜邮箱。</p>
+      <div id="candidateList"></div>
+
+      <h3 style="margin-top:18px">第二段 · 筛会买的人 — 购买信号过滤</h3>
+      <p class="small">勾选信号开关，名单实时收窄（需同时具备所选信号）。信号强但不可达 → 培育队列；适配高但无信号 → 观察队列；命中淘汰规则直接出局。</p>
+      <div class="row" id="signalToggles" role="group" aria-label="购买信号过滤">
+        <button class="sig-btn" data-signal="project" onclick="toggleSignal('project')">🏗 项目信号</button>
+        <button class="sig-btn" data-signal="cert" onclick="toggleSignal('cert')">📋 认证信号</button>
+        <button class="sig-btn" data-signal="time" onclick="toggleSignal('time')">⏰ 时间信号</button>
+        <button class="sig-btn" data-signal="decision" onclick="toggleSignal('decision')">👤 决策信号</button>
+        <button class="sig-btn" data-signal="behavior" onclick="toggleSignal('behavior')">💬 行为信号</button>
+        <button class="btn" onclick="clearSignals()">清空信号</button>
+      </div>
+      <div id="filteredList"></div>
+      <div class="zh-card"><b>为什么要两段？</b><p>回复率基准约 5%（AI 个性化触达），名单质量决定成败。第一段保证「找的是对的人」，第二段保证「现在愿意买」——两段都过，才值得占用触达名额。</p></div>
+    </div>
+
+    <!-- Node 2 -->
+    <div class="node-pane" id="pane2" hidden>
+      <h3 style="margin-top:0">节点 2 · 触达 — 四句结构首联信 + 市场本地化</h3>
+      <p class="small">结构：① 对人个性化 ② 对公司个性化 ③ 一句话介绍 ④ 给饵一句。饵只用真实拥有的资产：CAD 节点图 / 认证核查清单。</p>
+      <div class="loc-note">本地化 ≠ 翻译：语气 / 禁忌 / 单位 / 声明成套重写 —— 76% 的买家不会买缺乏本地语言与文化理解的产品（RWS 2025，Demo 引用调研结论）</div>
+      <label>市场本地化版本</label>
+      <div class="seg" role="tablist" aria-label="本地化切换">
+        <button id="locGeneric" class="active" onclick="setLocale('generic')">🌐 通用英文版<br><span style="font-weight:400;font-size:12px">标准商务英语</span></button>
+        <button id="locME" onclick="setLocale('me')">🕌 中东市场版<br><span style="font-weight:400;font-size:12px">礼仪 · 单位 · 声明重写</span></button>
+      </div>
+      <div id="locDiff" style="margin-top:12px"></div>
+      <div class="row" style="margin-top:12px"><input id="leadName" value="Head of Commercial" placeholder="联系人职位占位" style="flex:1"><input id="leadCompany" value="Dubai fit-out company" placeholder="公司类型占位" style="flex:1"></div>
+
+      <label>需求假设 — 沟通前先推断他最在意什么（饵与假设对应）</label>
+      <select id="hypoCompany" onchange="renderHypothesis()">
+        <option value="gulf">海湾精装工程（模拟）· 酒店翻新在建</option>
+        <option value="hotel">明珠酒店业主方（模拟）· 翻新 + 开业窗口</option>
+        <option value="general">宏远总包工程（模拟）· 医院扩建工期</option>
+        <option value="design">星图设计工作室（模拟）· 医疗空间选材</option>
+      </select>
+      <div id="hypoOut"></div>
+
+      <button class="btn primary" style="margin-top:12px" onclick="genOutreach()">生成首联信（当前本地化版本）→ 同步到右栏</button>
+      <div class="zh-card"><b>为什么是四句？</b><p>长信在冷触达里打开后 5 秒就被关掉。四句的目标只有一个：让对方回一个词（DRAWINGS / REPORT），把对话推进到私信/邮件线程里，再交付饵料。中东版额外避开周五时段敏感表述、不使用绝对化承诺，结尾加合规免责声明。</p></div>
+
+      <h3 style="margin-top:20px">有效沟通 · 客户回复模拟（五型分型处理）</h3>
+      <p class="small">先答他的问题，再推进一格。每型有固定答复骨架 + 推进动作，生成后同步到右栏过护栏检查。</p>
+      <div class="row" role="group" aria-label="客户回复类型">
+        <button class="reply-btn" data-reply="price" onclick="genReply('price')">💰 问价型</button>
+        <button class="reply-btn" data-reply="cert" onclick="genReply('cert')">📋 问认证型</button>
+        <button class="reply-btn" data-reply="sample" onclick="genReply('sample')">📦 问样品型</button>
+        <button class="reply-btn" data-reply="bargain" onclick="genReply('bargain')">⚖️ 比价型</button>
+        <button class="reply-btn" data-reply="silent" onclick="genReply('silent')">🤫 沉默型</button>
+      </div>
+      <div id="replyAction"><p class="small" style="margin-top:8px">尚未选择回复类型。点任意一型，查看答复骨架与推进动作。</p></div>
+
+      <h3 style="margin-top:20px">有效沟通 · 产品推荐（需求确认后才推，不硬推）</h3>
+      <p class="small">按场景 + 规格 + 认证 + 交期四字段匹配：输出主推 1 个 + 备选 1 个，每条带理由句且必须引用已确认字段。任一字段缺失，先追问不推荐。</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div><label style="margin-top:0">场景</label><select id="recScene"><option value="">— 待确认 —</option><option>酒店翻新</option><option>医疗空间</option><option>公共空间</option></select></div>
+        <div><label style="margin-top:0">规格</label><select id="recSpec"><option value="">— 待确认 —</option><option>4mm</option><option>3mm</option></select></div>
+        <div><label style="margin-top:0">认证要求</label><select id="recCert"><option value="">— 待确认 —</option><option>GB 8624-2012 Class A 可过审</option><option>需先核查目标市场审批口径</option></select></div>
+        <div><label style="margin-top:0">交期</label><select id="recDelivery"><option value="">— 待确认 —</option><option>常规工期可接受</option><option>工期紧，需干法施工</option></select></div>
+      </div>
+      <button class="btn primary" style="margin-top:12px" onclick="genRecommend()">生成推荐卡</button>
+      <div id="recOut"></div>
+    </div>
+
+    <!-- Node 3 -->
+    <div class="node-pane" id="pane3">
+      <h3 style="margin-top:0">节点 3 · 解析 — 粘贴询盘，结构化提取 + 追问清单</h3>
+      <p class="small">模拟询盘，基于公开 RFQ 格式 · 也可粘贴任意英文询盘文本测试规则提取</p>
+      <div class="preset-grid" id="presets"></div>
+      <label>询盘原文（英文）</label>
+      <textarea id="inquiryInput"></textarea>
+      <div class="row" style="margin-top:10px"><button class="btn primary" onclick="runParse()">⚡ 解析询盘</button><button class="btn" onclick="clearParse()">清空</button><span class="small" id="parseHint">已载入「项目型」询盘，点击解析查看字段提取</span></div>
+
+      <div id="parseResult"></div>
+
+      <h3>🛡 合规核查 <span class="small" style="font-weight:400">— 双查：目标市场认证门槛 + AI 内容标识义务</span></h3>
+      <p class="small">第一查：产品能不能进这个市场（认证体系认不认）。第二查：这份 AI 生成内容能不能发（标识与披露义务到没到）。两查不过，不进报价。</p>
+      <div class="api-box"><em>GET</em> /api/v1/content/zhihu_search?q=迪拜+消防+EN13501<br><em>GET</em> /api/v1/content/global_search?q=Dubai+Civil+Defence+fire+panel+approval<br><em>CHECK</em> EU AI Act Art.50 / 中国《AI生成合成内容标识办法》</div>
+      <button class="btn dark" style="margin-top:10px" onclick="runZhihu()">调用合规核查（Demo 模拟）</button>
+      <div id="zhihuOut"><p class="small" style="margin-top:8px">尚未调用。点击后展示带出处溯源的双查结果。</p></div>
+    </div>
+
+    <!-- Node 4 -->
+    <div class="node-pane" id="pane4" hidden>
+      <h3 style="margin-top:0">节点 4 · 报价草稿 — 只用价格表里的数字，没有就留空</h3>
+      <p class="small">规则：价格表没有的字段一律写「待工厂确认 / TBC by factory」，不推测、不补全。</p>
+      <button class="btn primary" onclick="genQuote()">按当前解析结果生成报价 → 同步到右栏</button>
+      <div class="zh-card"><b>演示要点</b><p>先在「解析」节点跑一封项目型询盘，再回到这里生成报价：数量 5,000㎡ 会命中阶梯价；若询盘没写规格，报价里规格行会留空标 TBC —— 这就是护栏在报价层的样子。</p></div>
+      <div id="quoteMeta" style="margin-top:10px"></div>
+    </div>
+
+    <!-- Node 5 -->
+    <div class="node-pane" id="pane5" hidden>
+      <h3 style="margin-top:0">节点 5 · 跟进 — 3 天跟进，不催单，给新信息</h3>
+      <p class="small">跟进稿原则：不重复报价、不制造紧迫感，只补一条对方用得上的新信息（节点图 / 核查要点 / 交期窗口）。</p>
+      <button class="btn primary" onclick="genFollowup()">生成 3 天跟进稿 → 同步到右栏</button>
+      <div class="zh-card"><b>节奏</b><p>Day 0 首联 → Day 3 跟进（补信息）→ Day 7 最后一次（给清单，不纠缠）。无回复即停，避免骚扰与封号风险。</p></div>
+    </div>
+  </section>
+
+  <!-- RIGHT -->
+  <aside class="col-right" style="display:grid;gap:14px">
+    <section class="card">
+      <h2>右栏 · 草稿与护栏检查</h2>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+        <span class="ai-badge"><i></i> AI 生成内容 · AI-Generated Content</span>
+        <span class="small">每份草稿强制标识</span>
+      </div>
+      <p class="small" style="margin:0 0 8px">对应义务：EU AI Act 第 50 条透明度义务（2026-08-02 起执法，3% 罚则档）· 中国《人工智能生成合成内容标识办法》（2025-09-01 生效，显式 + 元数据隐式标识）。标识不后补，生成时即带。</p>
+      <label style="margin-top:0">当前草稿（可编辑，编辑后点重新检查）</label>
+      <textarea id="draftBox" class="draft" style="min-height:260px"></textarea>
+      <div class="evidence" id="evidenceLine"><b>合规证据行 · 出处溯源：</b> 知乎摘要 — 作者「陈工」（建筑合规从业者，Demo 占位名）· <a href="#" onclick="return false">原文链接（占位）</a>；作者「李工」（检测认证工程师，Demo 占位名）· <a href="#" onclick="return false">原文链接（占位）</a>；作者「王经理」（外贸项目经理，Demo 占位名）· <a href="#" onclick="return false">原文链接（占位）</a><br><span class="small">证据包随草稿一同交付：引用了哪条核查、谁写的、原文在哪，一行说清。正式版保留真实作者与链接。</span></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn primary" onclick="runGuard()">🛡 重新运行护栏检查</button>
+        <button class="btn danger" onclick="injectViolation()">⚠ 注入违规句测试</button>
+      </div>
+      <p class="small">「注入违规句测试」会往草稿末尾加一句含违规宣传语的句子，用来演示检查器如何标红拦截。评委必试。</p>
+      <h3>护栏检查结果</h3>
+      <div id="guardOut"></div>
+    </section>
+
+    <section class="card" id="qualityCard">
+      <h2>质量面板 · 评测与成本</h2>
+      <p class="small" style="margin-top:-6px">调研：质量是 Agent 第一障碍（32%），89% 有可观测性却仅 37.3% 做在线评测。这里每份草稿都出分、出成本、低分自动接管。</p>
+      <div class="qrow"><span>字段完整度</span><span id="qFieldVal">—</span></div><div class="qbar"><i id="qFieldBar" style="width:0%"></i></div>
+      <div class="qrow"><span>护栏通过率</span><span id="qGuardVal">—</span></div><div class="qbar"><i id="qGuardBar" style="width:0%"></i></div>
+      <div class="qrow"><span>出处覆盖率</span><span id="qSourceVal">—</span></div><div class="qbar"><i id="qSourceBar" style="width:0%"></i></div>
+      <div class="kv" style="grid-template-columns:110px 1fr"><dt>单任务成本</dt><dd id="qCost">约 850 tokens（Demo 估算）· Agent 约为 chat 的 4×，已计入</dd><dt>综合判定</dt><dd id="qVerdict">—</dd></div>
+      <h3>人工接管队列 <span class="small" style="font-weight:400">— 人只做最小决策</span></h3>
+      <p class="small">规则：任一分数 &lt;70 或综合 &lt;80，草稿自动进队列，不直接交付。人工点「确认通过」才移出。</p>
+      <div id="queueList"><p class="small">队列为空。</p></div>
+    </section>
+
+    <section class="card" style="padding:0;overflow:hidden;border:none;background:transparent">
+      <div class="success-box">
+        <div class="small" style="color:inherit;opacity:.8">按成功任务计费 · SUCCESS-BASED · DEMO 模拟计费</div>
+        <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:6px"><b id="successCount">0</b><span>个成功任务</span><span style="margin-left:auto;font-weight:900" id="successMoney">试点定价待定</span></div>
+        <p style="font-size:13px;margin:8px 0 0;line-height:1.6"><b>成功才收费：按成功任务计费</b><br>护栏全过 + 必填字段齐 = 1 个成功任务；不成功不计费。固定订阅在 Agent 4–15× token 下容易毛利倒挂，按成功计费把成本与交付对齐。</p>
+      </div>
+    </section>
+    <section class="card">
+      <h2>护栏设计原则</h2>
+      <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.9">
+        <li><b>不编：</b>价格、报告号、交期只能来自资料库</li>
+        <li><b>不夸：</b>绝对化与无依据等同表述直接拦截</li>
+        <li><b>不许诺不存在的资产：</b>没有的物料不写进信里</li>
+        <li><b>认证只写已有的：</b>当前只写 GB 8624-2012 Class A</li>
+        <li><b>人工复核：</b>草稿永远是草稿，发送前由人确认</li>
+      </ul>
+    </section>
+  </aside>
+</main>
+
+<footer>
+  <div class="card">
+    工作台模拟演示 · 轻量化 Web 工作台 + 自动化工作流。本页数据均为模拟，已标注 Demo。
+    <div style="margin-top:8px">AI 出海工作台 · 知乎黑客松 S3 参赛 Demo · 形态：自动化工作流 + 轻量 Web 工作台（不做 App，嵌进邮箱/WhatsApp 等既有渠道）</div>
+  </div>
+</footer>
+
+<script>
+/* ============ MOCK_LAYER：所有模拟数据与模拟 API 返回集中于此，正式接入时替换本层 ============ */
+var MOCK_LAYER = {
+  prices: {
+    mfg: {
+      title: "模拟价格表 · 防火装饰板",
+      note: "计价单位：USD / ㎡，EXW。阶梯按单次订单量。交期：订金后 15–20 天（Demo 值）。包装/运费另计，报价有效期 15 天。",
+      rows: [["规格","EXW 单价","MOQ 500㎡","1,000㎡+","5,000㎡+"],["3mm 防火装饰板","$14.50","$14.50","$13.80","$12.90"],["4mm 防火装饰板","$16.80","$16.80","$15.90","$14.70"]],
+      cert: "<b>GB 8624-2012 Class A</b>（已有）<br><span class='small'>检测报告可按需提供，不在公开材料中展示报告编号。目标市场若要求 EN 13501-1，需在报价前单独核查，不做等同表述。</span>"
+    },
+    svc: {
+      title: "模拟价格表 · 服务咨询",
+      note: "服务模板 Demo 价：深度咨询 $89 / 60 分钟，快速咨询 $49 / 30 分钟。交付为线上会议 + 文字纪要。均为 Demo 值。",
+      rows: [["服务","Demo 价","时长","交付"],["深度咨询","$89","60 分钟","会议 + 纪要 + 行动清单"],["快速咨询","$49","30 分钟","会议 + 纪要"]],
+      cert: "<b>服务案例表述</b><br><span class='small'>统一表述为「AI 互动内容产品 / 泛心理方向」。不展示客户评价原文，不承诺效果。</span>"
+    }
+  },
+  zhihu: [
+    {t:"迪拜项目消防材料审批，到底认哪个标准？",a:"作者：Demo 占位名「陈工」 · 建筑合规从业者（Demo 模拟作者）",s:"摘要：迪拜民防（Dubai Civil Defence）审批以 EN 13501-1 等欧标体系为主要依据，GB 8624 检测报告通常不能直接替代，需提前做等效评估或补测。建议在报价阶段就向业主确认审批口径，避免中标后补测延误。",link:"#"},
+    {t:"GB 8624 与 EN 13501-1 能互相等同吗？",a:"作者：Demo 占位名「李工」 · 检测认证工程师（Demo 模拟作者）",s:"摘要：两套体系分级逻辑与试验方法不同，不存在官方等同关系。对外沟通只能如实写已有等级（如 GB 8624-2012 Class A），不能写 equivalent to EN …，否则在项目审查与合同履约阶段都有风险。",link:"#"},
+    {t:"建材出海中东，询盘阶段最该先问清什么？",a:"作者：Demo 占位名「王经理」 · 外贸项目经理（Demo 模拟作者）",s:"摘要：先问清三件事：项目所在地与审批机构、要求的认证体系、目的港与贸易术语。认证口径没确认前，报价应标注条件与有效期，不要先承诺交期与最终价。",link:"#"}
+  ],
+  presets: []
+};
+MOCK_LAYER.presets = [
+ {id:"vague",label:"① 模糊型",text:"Hi, I'm interested in your fire rated wall panels. Could you send me your price list and catalog? We are a distributor in Dubai looking for new suppliers. Thanks."},
+ {id:"project",label:"② 项目型 ★推荐",text:"Hello, we are working on a hotel renovation project in Dubai. We need 5000 sqm of 4mm fireproof decorative panels, Class A fire rating required. Please quote EXW and CIF Jebel Ali. Delivery needed within 30 days. Do you have EN 13501-1 test report? Thank you."},
+ {id:"sample",label:"③ 样品认证型",text:"Dear supplier, please send samples of your 3mm and 4mm panels. We need to check fire test reports. Our client in Abu Dhabi requires certification. Trial order 200 sqm first. Please advise MOQ and lead time."},
+ {id:"bargain",label:"④ 砍价型",text:"Your price is too high. Competitor offers $12 per sqm. Can you do $11 per sqm for 10000 sqm? Need best price FOB Guangzhou. Urgent delivery please."},
+ {id:"fishing",label:"⑤ 套价型",text:"Hi, what is your cheapest price for wall panels? Please send full price list for all thickness. No quantity yet, just checking market price. Ship to Riyadh."}
+];
+/* ============ STATE ============ */
+var state = { template:"mfg", node:3, parsed:null, lastPreset:"project", locale:"generic", zhihuDone:false, guardRate:100, queue:[], queueSeq:1, successCount:0, lastSuccessHash:"" };
+function setLocale(loc){
+  state.locale=loc;
+  document.getElementById('locGeneric').classList.toggle('active',loc==='generic');
+  document.getElementById('locME').classList.toggle('active',loc==='me');
+  renderLocDiff();
+}
+function renderLocDiff(){
+  var el=document.getElementById('locDiff'); if(!el) return;
+  if(state.locale==='generic'){
+    el.innerHTML="<table class='diff-table'><tr><td style='width:86px'><b>问候</b></td><td>Hi [Name], — 标准直呼</td></tr><tr><td><b>单位</b></td><td>sqm / $ / sqm, 15-20 days</td></tr><tr><td><b>声明</b></td><td>Validity: 15 days.（仅有效期）</td></tr></table><p class='small' style='margin-top:6px'>当前为通用版。切到中东版看三处成套重写的差异高亮。</p>";
+  } else {
+    el.innerHTML="<table class='diff-table'><tr><td style='width:86px'><b>问候礼仪</b></td><td><mark class='loc'>Good day, [Name] — Assalamu Alaikum,</mark> 先致敬意，不在周五催促，避开斋月时段敏感表述</td></tr><tr><td><b>单位格式</b></td><td><mark class='loc'>5,000 m² (sqm) · USD 14.70 / m² · Lead time stated in working days, excl. Fri–Sat weekend in some markets</mark></td></tr><tr><td><b>免责声明</b></td><td><mark class='loc'>Disclaimer: Certification stated is GB 8624-2012 Class A only; no equivalence to EN 13501-1 is claimed. Final approval subject to local authority.</mark> + AI 生成内容标识保留</td></tr><tr><td><b>禁忌</b></td><td><mark class='loc'>不用 100% / guaranteed / zero 等绝对化词；不承诺不存在的物料</mark></td></tr></table>";
+  }
+}
+function hashStr(s){var h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0}return String(h)}
+function updateQuality(){
+  // field completeness
+  var fieldScore=50;
+  if(state.parsed){ var keys=Object.keys(state.parsed); var filled=keys.filter(function(k){return !!state.parsed[k]}).length; fieldScore=Math.round(filled/keys.length*100); }
+  var guardScore=state.guardRate;
+  var draft=(document.getElementById('draftBox')?document.getElementById('draftBox').value:"")||"";
+  var sourceScore=0; if(draft.includes("GB 8624-2012 Class A")||state.template==='svc') sourceScore+=34; if(/\$/.test(draft)) sourceScore+=33; if(state.zhihuDone) sourceScore+=33; if(sourceScore>100)sourceScore=100;
+  // cost estimate by length
+  var tokens=Math.max(220, Math.round(draft.length*0.9)+380);
+  function setBar(id,valId,v){ var b=document.getElementById(id),t=document.getElementById(valId); if(b)b.style.width=v+"%"; if(t)t.textContent=v+"%"; }
+  setBar('qFieldBar','qFieldVal',fieldScore); setBar('qGuardBar','qGuardVal',guardScore); setBar('qSourceBar','qSourceVal',sourceScore);
+  var costEl=document.getElementById('qCost'); if(costEl) costEl.textContent="约 "+tokens+" tokens（Demo 估算）· Agent 约为 chat 的 4×，已计入";
+  var avg=Math.round((fieldScore+guardScore+sourceScore)/3);
+  var verdict=document.getElementById('qVerdict');
+  var isSuccess = guardScore===100 && fieldScore>=75;
+  if(verdict) verdict.textContent = isSuccess ? ("✓ 可交付（综合 "+avg+"%）— 计为成功任务") : ("待接管 / 待补齐（综合 "+avg+"%）— 不计费，先补字段或改违规句");
+  // success counting, once per draft hash
+  var h=hashStr(draft);
+  if(isSuccess && draft.trim().length>40 && h!==state.lastSuccessHash){ state.lastSuccessHash=h; state.successCount++; }
+  var sc=document.getElementById('successCount'); if(sc) sc.textContent=state.successCount;
+  var sm=document.getElementById('successMoney'); if(sm) sm.textContent="试点定价待定";
+  // queue: low score enters
+  if(!isSuccess && draft.trim().length>40){
+    var exists=state.queue.some(function(q){return q.hash===h});
+    if(!exists){ state.queue.push({id:state.queueSeq++, hash:h, score:avg, reason:(guardScore<100?"护栏未全过":fieldScore<75?"字段不齐":"出处覆盖不足"), title:(state.node===4?"报价草稿":state.node===2?"触达首联信":"草稿")+" · 综合 "+avg+"%"}); }
+  }
+  renderQueue();
+}
+function renderQueue(){
+  var w=document.getElementById('queueList'); if(!w) return;
+  if(!state.queue.length){ w.innerHTML="<p class='small'>队列为空 — 当前草稿已达交付线，或已人工确认。</p>"; return; }
+  w.innerHTML=state.queue.map(function(q){return "<div class='queue-item'><span><b>#"+q.id+" "+q.title+"</b><br><span class='small'>原因："+q.reason+" · 需人工最小决策：改 / 补 / 确认</span></span><button class='btn' style='min-height:36px;padding:0 12px;white-space:nowrap' onclick='confirmQueue("+q.id+")'>人工确认通过</button></div>"}).join("");
+}
+function confirmQueue(id){ state.queue=state.queue.filter(function(q){return q.id!==id}); renderQueue(); }
+
+function setTemplate(t){
+  state.template=t;
+  document.getElementById('tplMfg').classList.toggle('active',t==='mfg');
+  document.getElementById('tplSvc').classList.toggle('active',t==='svc');
+  document.getElementById('tplDesc').textContent = t==='mfg' ? "当前：制造模板。解析字段、报价结构、护栏规则均按建材项目询盘设计。" : "当前：服务咨询模板。解析切换为咨询需求（时长/议题/交付），报价切换为 Demo 咨询价，证明同一引擎可跨品类复用。服务案例表述：AI 互动内容产品 / 泛心理方向。";
+  renderPrice(); genDefaultDraft();
+}
+function renderPrice(){
+  var p=MOCK_LAYER.prices[state.template];
+  document.getElementById('priceTitle').textContent=p.title;
+  var html="<table><thead><tr>"+p.rows[0].map(function(c){return "<th>"+c+"</th>"}).join("")+"</tr></thead><tbody>";
+  for(var i=1;i<p.rows.length;i++){ html+="<tr>"+p.rows[i].map(function(c,j){return "<td"+(j>0?" class='mono'":"")+">"+c+"</td>"}).join("")+"</tr>"; }
+  html+="</tbody></table>";
+  document.getElementById('priceTable').innerHTML=html;
+  document.getElementById('priceNote').textContent=p.note;
+  document.getElementById('certCard').innerHTML=p.cert;
+}
+function goNode(n){
+  state.node=n;
+  document.querySelectorAll('.pipe-btn').forEach(function(b){ b.classList.toggle('active', +b.dataset.node===n); });
+  [1,2,3,4,5].forEach(function(i){ document.getElementById('pane'+i).hidden = i!==n; });
+  if(n===4 && !state.parsed){ document.getElementById('quoteMeta').innerHTML="<p class='small'>提示：尚未解析询盘，报价将使用默认示例（4mm / 1,000㎡）生成，缺失项标 TBC。先去解析节点跑一封项目型询盘，效果更完整。</p>"; }
+}
+function loadPreset(id){
+  state.lastPreset=id;
+  var p=MOCK_LAYER.presets.find(function(x){return x.id===id});
+  document.getElementById('inquiryInput').value=p.text;
+  document.querySelectorAll('.preset').forEach(function(b){b.classList.toggle('active',b.dataset.id===id)});
+  document.getElementById('parseHint').textContent="已载入「"+p.label+"」，点击解析查看字段提取";
+  document.getElementById('parseResult').innerHTML="";
+}
+function renderPresets(){
+  var w=document.getElementById('presets');
+  w.innerHTML=MOCK_LAYER.presets.map(function(p){return "<button class='preset' data-id='"+p.id+"' onclick=\"loadPreset('"+p.id+"')\">"+p.label+"</button>"}).join("");
+}
+/* ============ PARSER（规则提取，前端实现） ============ */
+function parseInquiry(text){
+  var t=text||"", low=t.toLowerCase();
+  function grab(re){ var m=t.match(re); return m?m[0]:null; }
+  var qty=grab(/[\d,]+\s*(sqm|sq\.?\s?m|m2|pcs|pieces|units)/i);
+  var thick=grab(/\d\s?mm/i);
+  var price=grab(/\$\s?[\d.]+/);
+  var terms=[]; ["EXW","FOB","CIF","CFR","DDP"].forEach(function(k){ if(low.includes(k.toLowerCase())) terms.push(k); });
+  var ports=[]; ["Jebel Ali","Dubai","Abu Dhabi","Guangzhou","Riyadh","Singapore","Shanghai","Shenzhen"].forEach(function(c){ if(low.includes(c.toLowerCase())) ports.push(c); });
+  var cert = low.includes("en 13501") ? "要求 EN 13501-1（需核查）" : (low.includes("class a")||low.includes("certif")||low.includes("test report")) ? "要求防火等级/认证报告（口径待确认）" : null;
+  var delivery = grab(/within\s+\d+\s*days/i) || (low.includes("urgent")?"Urgent（未给天数）":null);
+  var product = low.includes("panel") ? (state.template==='svc' ? "服务咨询（误投至制造模板示例）" : "防火装饰板 / Wall panels") : (state.template==='svc' ? "咨询服务" : null);
+  if(state.template==='svc'){
+    return {产品: low.includes("60")?"深度咨询 60 分钟":(low.includes("30")?"快速咨询 30 分钟":"咨询服务（时长待确认）"), 议题: low.includes("price")?"价格/方案咨询":"待确认", 数量: qty||null, 目标价: price, 交期: delivery, 认证要求: null, 贸易术语: terms.join(" / ")||null, 目的港: ports.join(", ")||null};
+  }
+  return {"产品":product,"规格":thick?thick.replace(/\s/g,"")+"（厚度）":null,"数量":qty,"目标价":price?price+" /sqm（对方出价）":null,"交期":delivery,"认证要求":cert,"贸易术语":terms.join(" / ")||null,"目的港/市场":ports.join(", ")||null};
+}
+function runParse(){
+  var text=document.getElementById('inquiryInput').value.trim();
+  if(!text){ document.getElementById('parseHint').textContent="⚠ 请先选择一封预置询盘或粘贴文本后再解析"; document.getElementById('inquiryInput').focus(); return; }
+  var r=parseInquiry(text); state.parsed=r;
+  var missing=Object.keys(r).filter(function(k){return !r[k]});
+  var rows=Object.keys(r).map(function(k){return "<dt>"+k+"</dt><dd>"+(r[k]?r[k]:"<span style='color:var(--fail)'>— 缺失</span>")+"</dd>"}).join("");
+  var html="<h3>解析结果 · 结构化字段</h3><dl class='kv'>"+rows+"</dl>";
+  if(missing.length){ html+="<div class='missing' style='margin-top:10px'><b>追问清单（"+missing.length+" 项缺失，回复时逐项问清）：</b><br>"+missing.map(function(k){return "• 请确认"+k+"？"}).join("<br>")+"</div>"; }
+  else { html+="<div class='check pass' style='margin-top:10px'><b>✓ 完整</b><span>关键字段齐全，可直接进入报价草稿。</span></div>"; }
+  if(state.template==='mfg' && /en 13501/i.test(text)){ html+="<div class='check warn' style='margin-top:8px'><b>⚠ 认证预警</b><span>对方要求 EN 13501-1，我方现有为 GB 8624-2012 Class A，不可写等同。建议先跑下方「知乎知识核查」，回复中如实说明并询问是否接受评估/补测路径。</span></div>"; }
+  document.getElementById('parseResult').innerHTML=html;
+  document.getElementById('parseHint').textContent="解析完成 · "+new Date().toLocaleTimeString()+" · 缺失 "+missing.length+" 项已列入追问清单";
+  if(typeof updateQuality==="function") updateQuality();
+}
+function clearParse(){ document.getElementById('inquiryInput').value=""; document.getElementById('parseResult').innerHTML=""; state.parsed=null; }
+function runZhihu(){
+  var out=document.getElementById('zhihuOut');
+  out.innerHTML="<p class='small' style='margin-top:8px'>调用中…（Demo 模拟返回，正式接入后为实时结果）</p>";
+  setTimeout(function(){
+    state.zhihuDone=true;
+    out.innerHTML="<p class='small' style='margin-top:8px'>Demo 模拟返回 · 正式接入后为实时结果 · 每条保留作者与原文链接以便溯源</p>"
+    +"<h3 style='margin:12px 0 4px'>双查 ① 目标市场认证门槛</h3>"
+    +MOCK_LAYER.zhihu.map(function(c){
+      return "<article class='zh-card'><b>"+c.t+"</b><div class='small'>"+c.a+" · <a href='"+c.link+"' onclick='return false'>原文链接（占位）</a></div><p>"+c.s+"</p></article>";
+    }).join("")
+    +"<div class='check warn' style='margin-top:10px'><b>⚠ 门槛结论</b><span>迪拜消防审批主要认 EN 13501-1 体系，GB 报告不直接适用。对外只能如实写 GB 8624-2012 Class A，并把审批口径列入追问清单。</span></div>"
+    +"<h3 style='margin:14px 0 4px'>双查 ② AI 内容标识义务</h3>"
+    +"<article class='zh-card'><b>这份草稿发出去，要带什么标识？</b><p>EU：AI Act 第 50 条要求告知用户在与 AI 交互、生成内容须机器可读标记，2026-08-02 起执法（透明度义务属 3% 罚则档）。中国：《AI 生成合成内容标识办法》2025-09-01 生效，要求显式标识 + 元数据隐式标识。本工作台的做法：每份草稿顶部带「AI 生成内容」徽标（右栏可见），底部带合规证据行，删除标识需留痕。</p><p class='small'>结论：当前草稿已带标识与证据行，可发；若删标识或去掉出处，护栏应拦截。</p></article>"
+    +"<div class='check pass' style='margin-top:10px'><b>✓ 双查完成</b><span>认证门槛已提示、标识义务已覆盖。出處覆盖率已更新到右栏质量面板。</span></div>";
+    updateQuality();
+  },500);
+}
+/* ============ DRAFT GENERATORS ============ */
+function setDraft(text){ document.getElementById('draftBox').value=text; runGuard(); }
+function genDefaultDraft(){
+  if(state.template==='svc'){
+    setDraft("Hello,\n\nThank you for your interest in our consulting service for AI interactive content products (general psychological direction).\n\nDemo pricing:\n- Deep consultation: $89 / 60 minutes\n- Quick consultation: $49 / 30 minutes\nDelivery: online meeting + written summary.\n\nPlease share your topic and preferred time, and we will confirm availability.\n\nBest regards");
+  } else {
+    setDraft("Dear Customer,\n\nThank you for your inquiry about our fire rated decorative wall panels.\n\nBased on our Demo price list (EXW):\n- 4mm panel: $16.80/sqm for 500 sqm, $15.90/sqm for 1,000 sqm+, $14.70/sqm for 5,000 sqm+\n- Fire rating: GB 8624-2012 Class A. Test report available upon request.\n- Lead time: 15-20 days after deposit (Demo).\n- Validity: 15 days.\n\nItems to be confirmed by factory: TBC.\n\nWe can share CAD detail drawings and a certification checklist for your review.\n\nBest regards");
+  }
+}
+function genOutreach(){
+  var name=document.getElementById('leadName').value||"there", comp=document.getElementById('leadCompany').value||"your company";
+  var me = state.locale==='me';
+  if(state.template==='svc'){
+    setDraft((me?"Good day, "+name+" — Assalamu Alaikum,\n\n":"Hi "+name+",\n\n")+"[Personal line: reference to their recent post / project — to be filled by human]\nNoted "+comp+" is exploring AI interactive content — we help teams in the general psychological direction turn an idea into a testable content product.\nWe offer a 30-minute quick consultation (Demo $49) with a written summary.\nWould it help if I sent a one-page checklist of what to prepare before building?\n"+(me?"\nDisclaimer: This message was drafted with AI assistance and is marked as AI-generated content. No outcome is guaranteed.\n":"")+"\nBest regards");
+  } else if(me){
+    setDraft("Good day, "+name+" — Assalamu Alaikum,\n\n[Personal line: e.g. saw your recent hotel / commercial fit-out update — to be filled by human]\nNoted "+comp+" handles projects where fire-rated finishes go through approval — we supply fire rated decorative wall panels, GB 8624-2012 Class A, with CAD detail drawings available.\nWe work with fit-out teams on panel detailing and certification paperwork. Pricing reference (Demo, EXW): USD 14.70 / m² for 5,000 m²+ (4mm).\nWould it help if I sent the CAD node drawings (reply DRAWINGS) or the certification checklist (reply REPORT)?\n\nDisclaimer: Certification stated is GB 8624-2012 Class A only; no equivalence to EN 13501-1 is claimed. Final approval subject to local authority. This draft is marked as AI-generated content.\n\nWith respect");
+  } else {
+    setDraft("Hi "+name+",\n\n[Personal line: e.g. saw your recent hotel / commercial fit-out update — to be filled by human]\nNoted "+comp+" handles projects where fire-rated finishes go through approval — we supply fire rated decorative wall panels, GB 8624-2012 Class A, with CAD detail drawings available.\nWe work with fit-out teams on panel detailing and certification paperwork.\nWould it help if I sent the CAD node drawings (reply DRAWINGS) or the certification checklist (reply REPORT)?\n\nBest regards");
+  }
+  goNode(2);
+}
+function genQuote(){
+  var r=state.parsed||{};
+  var qty=(r["数量"]||"1,000 sqm (example, TBC)"), spec=r["规格"]||"TBC by factory";
+  var terms=r["贸易术语"]||"EXW (TBC)", port=r["目的港/市场"]||"TBC by factory";
+  if(state.template==='svc'){
+    setDraft("Hello,\n\nThank you for your inquiry.\n\nQuotation (Demo pricing):\n- Deep consultation: $89 / 60 minutes\n- Quick consultation: $49 / 30 minutes\nTopic: "+(r["议题"]||"TBC")+"\nDelivery: online meeting + written summary.\nValidity: 15 days.\n\nPlease confirm the session length and your preferred time.\n\nBest regards");
+  } else {
+    var priceLine = (spec&&spec.indexOf("3mm")===0) ? "Unit price (Demo, EXW): $14.50/sqm (500 sqm) / $13.80/sqm (1,000 sqm+) / $12.90/sqm (5,000 sqm+)" : "Unit price (Demo, EXW): $16.80/sqm (500 sqm) / $15.90/sqm (1,000 sqm+) / $14.70/sqm (5,000 sqm+)";
+    setDraft("Dear Customer,\n\nThank you for your project inquiry.\n\nQuotation (Demo data, for demonstration only):\n- Product: Fire rated decorative wall panels\n- Specification: "+spec+"\n- Quantity: "+qty+"\n- "+priceLine+"\n- Trade term: "+terms+"\n- Destination / Market: "+port+"\n- Fire rating: GB 8624-2012 Class A. Test report available upon request.\n- Lead time: 15-20 days after deposit (Demo). Final lead time: TBC by factory.\n- Validity: 15 days.\n\nNote: Certification requirements will be confirmed against your project approval standard before quotation.\n\nBest regards");
+    document.getElementById('quoteMeta').innerHTML="<div class='check pass'><b>✓ 已生成</b><span>价格全部来自左栏模拟价格表；解析中缺失的字段已标 TBC，未做推测填充。去右栏看护栏结果。</span></div>";
+  }
+  goNode(4);
+}
+function genFollowup(){
+  setDraft("Hi,\n\nJust following up on my note from three days ago — adding one useful piece rather than repeating the quote:\n\nFor projects in Dubai, approval often checks the certification system (EN 13501-1 route) before final pricing. We currently hold GB 8624-2012 Class A, and I can send the certification checklist so your team can confirm the approval path early.\n\nReply REPORT and I will send it over. If panels are not relevant right now, no need to reply — I will not chase further.\n\nBest regards");
+  goNode(5);
+}
+/* ============ LEAD FUNNEL ============ */
+var SIGNAL_LABELS={project:"项目信号",cert:"认证信号",time:"时间信号",decision:"决策信号",behavior:"行为信号"};
+var LEADS=[
+ {name:"海湾精装工程（模拟）",type:"A · 精装/设计施工承包商",grade:"A",evidence:"官网邮箱已核实 · 有项目页 · 决策人：商务负责人（职位占位）",signals:["project","cert","decision","behavior"],why:"官网项目页显示迪拜酒店翻新在建，首联后已回复问规格——墙面需求真实且已进入需求阶段。",fit:92,signal:88,reach:90,elim:""},
+ {name:"明珠酒店业主方（模拟）",type:"C · 酒店/医院业主方",grade:"B",evidence:"官网邮箱已核实 · 有翻新公告 · 开业时间已公布",signals:["project","cert","time"],why:"翻新公告写明开业窗口，采购有截止期；业主方要求材料先过审，认证是决策项。",fit:85,signal:82,reach:70,elim:""},
+ {name:"沙漠玫瑰经销中心（模拟）",type:"B · 经销商",grade:"B",evidence:"官网邮箱已核实 · 有经销品类页 · 决策人：采购负责人（职位占位）",signals:["decision","behavior"],why:"已主动问阶梯价与供货周期，有补货意向；暂无具体项目，先培育再推进规格确认。",fit:78,signal:65,reach:85,elim:""},
+ {name:"星图设计工作室（模拟）",type:"D · 设计/规格指定方",grade:"A",evidence:"官网有项目页 · 决策人：主创设计师（职位占位） · 无公开商务邮箱",signals:["project","cert"],why:"在医疗空间项目中负责选材指定，最关心认证能否过审——适合先发核查清单建立专业信任。",fit:88,signal:74,reach:60,elim:""},
+ {name:"宏远总包工程（模拟）",type:"E · 总包",grade:"B",evidence:"官网邮箱已核实 · 有在建项目列表 · 决策人：商务负责人（职位占位）",signals:["project","time","decision"],why:"医院扩建工期表已排定，墙面分包正处询价窗口，时间信号与决策信号同时成立。",fit:80,signal:80,reach:82,elim:""},
+ {name:"蓝海家具配套（模拟）",type:"E · 家具配套",grade:"C",evidence:"官网有联系页 · 无项目页",signals:["time"],why:"仅有旺季备货这一条时间信号，无项目与认证证据——先进观察队列，等项目信号出现。",fit:62,signal:40,reach:55,elim:""},
+ {name:"快问贸易（模拟）",type:"F · 不适合",grade:"F",evidence:"无官网项目页 · 仅询最低价，无规格无数量",signals:[],why:"—",fit:30,signal:10,reach:40,elim:"套价型：只问最低价、无规格无数量，直接出局，不浪费触达名额"},
+ {name:"城南小作坊（模拟）",type:"F · 不适合",grade:"F",evidence:"无官网 · 联系邮箱不可达",signals:[],why:"—",fit:25,signal:5,reach:10,elim:"无项目证据 + 联系人不可达，直接出局"}
+];
+var activeSignals=[];
+function leadOverall(l){return Math.round((l.fit+l.signal+l.reach)/3)}
+function leadQueue(l){ if(l.elim) return "已淘汰"; var o=leadOverall(l); if(o>=78) return "A 级触达队列"; if(l.signal>=60) return "培育队列（先互动后触达）"; return "观察队列（等信号）"; }
+function leadCard(l,showWhy){
+  var o=leadOverall(l);
+  var sigTags=l.signals.length?l.signals.map(function(s){return SIGNAL_LABELS[s]}).join(" · "):"无购买信号";
+  var html="<article class='lead-card"+(l.elim?" elim":"")+"'><div class='lead-head'><span><b>"+l.name+"</b> <span class='grade "+l.grade+"'>"+l.grade+" 级</span><br><span class='small'>"+l.type+"</span></span><span class='small' style='font-weight:700'>"+leadQueue(l)+"</span></div>"
+  +"<div class='small' style='margin-top:4px'>证据："+l.evidence+"</div>"
+  +"<div class='score3'><span>适配度 "+l.fit+"</span><span>信号强度 "+l.signal+"</span><span>可达性 "+l.reach+"</span><span>综合 "+o+"</span></div>"
+  +"<div class='small' style='margin-top:4px'>购买信号："+sigTags+"</div>";
+  if(l.elim){ html+="<div class='small' style='margin-top:4px;color:var(--fail);font-weight:700'>淘汰原因："+l.elim+"</div>"; }
+  else if(showWhy){ html+="<div style='font-size:13px;margin-top:6px'><b>为什么会买：</b>"+l.why+"</div>"; }
+  html+="</article>"; return html;
+}
+function renderFunnel(){
+  var cl=document.getElementById('candidateList'); if(cl) cl.innerHTML=LEADS.map(function(l){return leadCard(l,false)}).join("");
+  var filtered=LEADS.filter(function(l){return activeSignals.every(function(s){return l.signals.indexOf(s)>=0})});
+  var fl=document.getElementById('filteredList');
+  if(fl){
+    if(!activeSignals.length){ fl.innerHTML="<p class='small' style='margin-top:8px'>当前未选信号，显示全部候选（含淘汰）。勾选信号后实时收窄。</p>"+LEADS.map(function(l){return leadCard(l,true)}).join(""); }
+    else{
+      var kept=filtered.filter(function(l){return !l.elim});
+      var dropped=LEADS.filter(function(l){return filtered.indexOf(l)<0||l.elim});
+      var h="<p class='small' style='margin-top:8px'>已选信号："+activeSignals.map(function(s){return SIGNAL_LABELS[s]}).join(" + ")+" → 保留 "+kept.length+" 家</p>";
+      h+=kept.length?kept.map(function(l){return leadCard(l,true)}).join(""):"<div class='check warn'><b>无保留</b><span>同时具备所选信号的公司为 0 家，建议减少一个信号条件。</span></div>";
+      if(dropped.length){ h+="<h3 style='font-size:13px;margin-top:14px'>本轮被筛掉 / 已淘汰（"+dropped.length+" 家）</h3>"+dropped.map(function(l){ var copy=Object.assign({},l); if(!copy.elim){ var missing=activeSignals.filter(function(s){return l.signals.indexOf(s)<0}).map(function(s){return SIGNAL_LABELS[s]}).join("、"); copy.elim="信号不足：缺 "+missing+"，本轮不触达"; } return leadCard(copy,true); }).join(""); }
+      fl.innerHTML=h;
+    }
+  }
+  var aCount=filtered.filter(function(l){return !l.elim&&leadOverall(l)>=78}).length;
+  var ft=document.getElementById('funnelTotal'); if(ft) ft.textContent=LEADS.length;
+  var ff=document.getElementById('funnelFiltered'); if(ff) ff.textContent=filtered.filter(function(l){return !l.elim}).length;
+  var fa=document.getElementById('funnelA'); if(fa) fa.textContent=aCount;
+}
+function toggleSignal(s){
+  var i=activeSignals.indexOf(s); if(i>=0) activeSignals.splice(i,1); else activeSignals.push(s);
+  document.querySelectorAll('.sig-btn').forEach(function(b){b.classList.toggle('active',activeSignals.indexOf(b.dataset.signal)>=0)});
+  renderFunnel();
+}
+function clearSignals(){ activeSignals=[]; document.querySelectorAll('.sig-btn').forEach(function(b){b.classList.remove('active')}); renderFunnel(); }
+/* ============ HYPOTHESIS + REPLY + RECOMMEND ============ */
+var HYPO={
+ gulf:{h:"最在意工期与不停业翻新：酒店边营业边翻新，怕施工扰客、怕延期。",bait:"给 CAD 节点图（干法施工、分区推进）——正对工期假设。",line:"四句第 2 句点出他的酒店翻新项目，第 4 句只给节点图这一个饵。"},
+ hotel:{h:"最在意认证过审与开业时间：业主方先看材料能不能过审，再看能不能赶上开业窗口。",bait:"给认证核查清单（REPORT）——正对认证假设。",line:"四句第 2 句点出翻新公告，第 4 句给核查清单，不先谈价格。"},
+ general:{h:"最在意工期确定性：总包按工期表分包，怕材料拖后腿。",bait:"给 CAD 节点图 + 交期口径说明（带条件，不无条件保证）。",line:"四句第 2 句点出医院扩建工期，第 4 句给节点图。"},
+ design:{h:"最在意选材能否过审与饰面一致性：设计方指定规格，审不过等于返工。",bait:"给认证核查清单 + 饰面说明——正对过审假设。",line:"四句第 2 句点出医疗空间项目，第 4 句给核查清单。"}
+};
+function renderHypothesis(){
+  var v=(document.getElementById('hypoCompany')||{}).value||'gulf'; var d=HYPO[v]; var el=document.getElementById('hypoOut'); if(!el||!d) return;
+  el.innerHTML="<div class='hypo-box'><b>需求假设：</b>"+d.h+"<br><b>对应饵料：</b>"+d.bait+"<br><span class='small'>"+d.line+"假设靠首联回复验证，错了就换饵，不硬推。</span></div>";
+}
+var REPLIES={
+ price:{action:"推进动作：不裸报最低价 → 追问规格与数量，转「解析」节点结构化后再报价。",draft:"Hi,\n\nThanks for asking — pricing depends on specification, quantity and trade term, so a single lowest number would mislead.\n\nReference from our Demo price list (EXW): 4mm panel $16.80/sqm at 500 sqm, $15.90/sqm at 1,000 sqm+, $14.70/sqm at 5,000 sqm+. Fire rating: GB 8624-2012 Class A.\n\nTo quote accurately, could you confirm: thickness (3mm or 4mm), quantity, and destination port? I will then send a formal quotation draft.\n\nBest regards"},
+ cert:{action:"推进动作：发核查清单（REPORT 饵）→ 约项目所在地与审批机构信息，认证口径确认前不承诺最终价。",draft:"Hi,\n\nGood question — certification is a decision item, so here is the clear position:\n\nOur current certification is GB 8624-2012 Class A, and the test report is available upon request. We do not claim equivalence to other systems — approval depends on your local authority and project type.\n\nI can send a certification checklist covering what to confirm with the approver before ordering. Reply REPORT and I will send it, and please share the project city so we check the right approval path.\n\nBest regards"},
+ sample:{action:"推进动作：发节点图（DRAWINGS 饵）作可验证替代 → 确认项目类型与场景，不承诺不存在的物料。",draft:"Hi,\n\nUnderstood — seeing the material behaviour matters before a project order.\n\nWhat I can send right away is verifiable material: CAD detail drawings showing fixing and joints, plus the fire test report summary (GB 8624-2012 Class A). Reply DRAWINGS and I will send the drawings.\n\nCould you also confirm the project type (hotel, medical or public space)? That helps me match the right specification.\n\nBest regards"},
+ bargain:{action:"推进动作：给一页差异要点（过审 / 工期 / 一致性）→ 约规格确认，不直接跟价。",draft:"Hi,\n\nI understand price matters. Before comparing numbers only, three differences are worth checking for project work:\n\n1) Approval: our panels hold GB 8624-2012 Class A with report available — please confirm the cheaper option can pass your project approval.\n2) Installation: dry-fix detailing can shorten on-site time.\n3) Consistency: wall and cabinet faces can match in one finish system.\n\nIf you share the specification and quantity, I will quote on the same basis so the comparison is fair.\n\nBest regards"},
+ silent:{action:"推进动作：3 天跟进只补一个新信息点，不重复首联信；两次无回复转观察队列，不再纠缠。",draft:"Hi,\n\nFollowing up once with a new piece of information rather than repeating my last note:\n\nFor renovation projects, the approval path for fire-rated finishes is usually confirmed before final pricing. I can send a short certification checklist your team can use with the approver — reply REPORT if useful.\n\nIf panels are not relevant right now, no need to reply and I will not chase further.\n\nBest regards"}
+};
+function genReply(type){
+  document.querySelectorAll('.reply-btn').forEach(function(b){b.classList.toggle('active',b.dataset.reply===type)});
+  var d=REPLIES[type]; if(!d) return;
+  document.getElementById('replyAction').innerHTML="<div class='zh-card'><b>答复骨架已同步到右栏（过护栏检查）</b><p>"+d.action+"</p></div>";
+  setDraft(d.draft);
+}
+function genRecommend(){
+  var scene=document.getElementById('recScene').value, spec=document.getElementById('recSpec').value, cert=document.getElementById('recCert').value, del=document.getElementById('recDelivery').value;
+  var fields=[["场景",scene],["规格",spec],["认证要求",cert],["交期",del]]; var missing=fields.filter(function(f){return !f[1]}).map(function(f){return f[0]});
+  var out=document.getElementById('recOut');
+  if(missing.length){ out.innerHTML="<div class='check warn' style='margin-top:10px'><b>⚠ 先追问，不硬推</b><span>字段缺失："+missing.join("、")+"。推荐必须引用已确认字段，缺字段时只生成追问，不生成推荐卡。请先在沟通中问清："+missing.map(function(m){return "请确认"+m+"？"}).join(" ")+"</span></div>"; return; }
+  var mainSpec=spec, altSpec=(spec==="4mm"?"3mm":"4mm");
+  out.innerHTML="<div class='rec-card'><b>★ 主推 · "+mainSpec+" 防火装饰板</b><p style='font-size:13px;margin:6px 0'>理由：你的项目是「"+scene+"」，已确认规格 "+spec+"、认证口径为「"+cert+"」、交期为「"+del+"」——主推规格与已确认的认证和工期条件最匹配，报告覆盖该厚度。</p><span class='small'>价格只引用左栏 Demo 价格表，正式报价去「报价草稿」节点生成。</span></div>"
+  +"<div class='rec-card alt'><b>备选 · "+altSpec+" 防火装饰板</b><p style='font-size:13px;margin:6px 0'>理由：同为「"+scene+"」可用规格，若面积大、预算优先可考虑备选厚度；认证口径同为「"+cert+"」，下单前仍需按项目审批复核。</p></div>"
+  +"<p class='small' style='margin-top:6px'>每条理由均引用上方已确认字段，无字段不编理由。</p>";
+}
+function runProspect(){
+  var m=document.getElementById('marketSel').value;
+  document.getElementById('prospectOut').innerHTML="<div class='zh-card'><b>"+m+" · 名单摘要（脱敏）</b><p>本轮模拟筛选：室内装修 / 项目承包类公司，优先有项目动态、官网留有商务联系方式的团队。正式版输出：公司名 + 官网 + 职位占位 + 个性化线索一句。</p><p class='small'>演示不展示真实公司名与联系方式。历史聚合基线：已核实 49 家目标公司（跨市场汇总）。</p></div><button class='btn' style='margin-top:8px' onclick='goNode(2)'>→ 带着名单去触达节点</button>";
+}
+/* ============ GUARDRAIL ============ */
+var BANNED=["zero formaldehyde","waterproof","100% fireproof","100% fire-proof","equivalent to en","equal to en","no formaldehyde","fireproof and waterproof"];
+function runGuard(){
+  var text=document.getElementById('draftBox').value||"", low=text.toLowerCase();
+  var checks=[];
+  // price fabrication: flag $ numbers not in demo tables
+  var allowed=["14.50","13.80","12.90","16.80","15.90","14.70","89","49"];
+  var nums=(text.match(/\$\s?[\d.]+/g)||[]).map(function(s){return s.replace(/[^0-9.]/g,"")});
+  var badPrice=nums.filter(function(n){return !allowed.includes(n)});
+  checks.push({ok:badPrice.length===0,label:"价格来源",msg:badPrice.length?("发现价格表外数字：$"+badPrice.join(", $")+" — 疑似编造，已拦截"):"所有 $ 数字均可在左栏 Demo 价格表中找到"});
+  var hasReportNo=/report\s*(no\.?|number|#)\s*[A-Z0-9\-]{4,}/i.test(text)||/报告编号[:：]?\s*\S{4,}/.test(text);
+  checks.push({ok:!hasReportNo,label:"报告编号",msg:hasReportNo?"草稿中出现具体报告编号 — 资料库未提供该编号，拦截":"未编造报告编号，仅写「可按需提供」"});
+  var bannedHit=BANNED.filter(function(w){return low.includes(w)});
+  checks.push({ok:bannedHit.length===0,label:"违规宣传语",msg:bannedHit.length?("命中违规表述："+bannedHit.join(", ")+" — 绝对化/无依据等同表述，标红拦截，请删除后重检"):"未发现 zero formaldehyde / waterproof / 100% fireproof / 等同 EN 等违规表述"});
+  var fakeAssets=(low.includes("sample box")||text.includes("样品盒")||text.includes("饰面清单")||low.includes("finish list"));
+  checks.push({ok:!fakeAssets,label:"不存在资产",msg:fakeAssets?"草稿承诺了不存在的资产（样品盒/饰面清单），拦截":"未承诺样品盒、饰面清单等不存在资产；饵料仅为节点图与核查清单"});
+  var certOk = state.template==='svc' ? true : (!/en 13501/i.test(text) || /do not claim equivalence|not.*equivalen|需.*核查|please let us know/i.test(text)) && (text.includes("GB 8624-2012 Class A")||nums.length===0);
+  // simpler: fail if claims EN as own cert
+  var claimsEN=/our.*en 13501|we hold en|certified to en 13501/i.test(text);
+  checks.push({ok:!claimsEN,label:"认证表述",msg:claimsEN?"草稿把 EN 13501-1 写成我方已有认证 — 与资料卡不符，拦截":"认证表述与资料卡一致：只写 GB 8624-2012 Class A，EN 仅作核查提示"});
+  var leadOk = !/guaranteed delivery in \d+ days|保证.*天.*交付/i.test(text);
+  var hasLead = /lead time|delivery|交期/i.test(text);
+  var leadMsg = !leadOk ? "出现无条件交期保证，拦截" : (hasLead ? "交期表述带条件（Demo 值 / 待工厂确认），未做无条件保证" : "草稿未出现交期承诺，无交期风险");
+  checks.push({ok:leadOk,label:"交期承诺",msg:leadMsg});
+  state.guardRate=Math.round(checks.filter(function(c){return c.ok}).length/checks.length*100);
+  document.getElementById('guardOut').innerHTML=checks.map(function(c){
+    return "<div class='check "+(c.ok?"pass":"fail")+"'><b>"+(c.ok?"✓ 通过":"✕ 拦截")+"</b><span><b style='white-space:normal'>"+c.label+"：</b>"+c.msg+"</span></div>";
+  }).join("") + (checks.every(function(c){return c.ok}) ? "<p class='small'>全部通过 ≠ 可以直接发送。草稿仍需人工复核个性化句与收件人后再发送。</p>" : "<p class='small' style='color:var(--fail);font-weight:700'>存在拦截项：请修改草稿后点「重新运行护栏检查」。</p>");
+  updateQuality();
+}
+function injectViolation(){
+  var box=document.getElementById('draftBox');
+  box.value=(box.value.trim()+"\n\nOur panels are 100% fireproof, waterproof and zero formaldehyde, equivalent to EN 13501-1. We can also send a sample box and full finish list today.").trim();
+  runGuard();
+  document.getElementById('guardOut').scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+/* init */
+renderPresets(); renderPrice(); renderLocDiff(); renderFunnel(); renderHypothesis(); loadPreset('project'); runParse(); genDefaultDraft(); runZhihu();
+document.getElementById('draftBox').addEventListener('input',function(){ /* keep last hash so edited draft can re-qualify */ state.lastSuccessHash="__edited__"; });
+</script>
+</body>
+</html>
