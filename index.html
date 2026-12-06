@@ -113,10 +113,10 @@ mark.loc{background:#fef08a;color:#713f12;padding:1px 4px;border-radius:4px;font
   <div class="topbar">
     <div>
       <h1>AI 出海工作台 <span>Demo</span></h1>
-      <p class="tagline"><b style="color:var(--text)">出海中间层：把 AI 变成可交付、可合规、可赚钱的业务</b><br>市场不缺 AI 功能，缺的是中间层。五节点成交工作流（找客→触达→解析→报价→跟进）之上，叠合规层、认知本地化层、质量层 —— 不编价格、不乱承诺认证、成功才收费。</p>
-      <div class="badges"><span class="badge demo">● 全部价格为 Demo 模拟数据</span><span class="badge">知乎黑客松 S3 · AI × 出海赛道</span><span class="badge">合规层 · 本地化层 · 质量层</span><span class="badge">首个落地场景：建材制造出海</span><span class="badge">引擎通用：制造 / 服务均可套用</span></div>
+      <p class="tagline">把出海成交拆成五节点：找客、触达、询盘解析、报价草稿、跟进。价格与认证表述由护栏守住，人只在最后一步确认。</p>
+      <div class="badges"><span class="badge demo">● 全部价格为 Demo 模拟数据</span><span class="badge">合规层 · 本地化层 · 质量层</span><span class="badge">首个落地场景：建材制造出海</span><span class="badge">引擎通用：制造 / 服务均可套用</span></div>
     </div>
-    <div class="card" style="min-width:220px;padding:12px 14px"><div class="small">评委体验路径（约 90 秒）</div><b style="font-size:14px">解析一封询盘 → 看知乎核查 → 生成报价 → 触发护栏拦截</b><div class="small" style="margin-top:4px">中栏默认停在「解析」节点，直接点下方预置询盘即可开始。</div></div>
+    <div class="card" style="min-width:220px;padding:12px 14px"><div class="small">快速体验（约 90 秒）</div><b style="font-size:14px">解析一封询盘 → 看知乎核查 → 生成报价 → 触发护栏拦截</b><div class="small" style="margin-top:4px">中栏默认停在「解析」节点，直接点下方预置询盘即可开始。</div></div>
   </div>
 </header>
 
@@ -154,20 +154,19 @@ mark.loc{background:#fef08a;color:#713f12;padding:1px 4px;border-radius:4px;font
     </section>
 
     <section class="card">
-      <h2>重塑 · 三层横切能力（据 2026-12-03 市场调研）</h2>
+      <h2>三层横切能力</h2>
       <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.9">
-        <li><b>合规层：</b>市场准入 + AI 标识 + 宣传拦截 + 数据不出库。合规已从未来风险变成上线阻断。</li>
+        <li><b>合规层：</b>市场准入 + AI 标识 + 宣传拦截 + 数据不出库。</li>
         <li><b>认知本地化层：</b>语气、禁忌、单位、日期、免责声明成套重写，不是翻译。</li>
         <li><b>质量层：</b>每份草稿出分、算成本、低分进人工接管队列，按成功任务计费。</li>
       </ul>
-      <p class="small" style="margin-top:8px">避开红海：不做通用陪伴、单点生成、纯看板、全自主多 Agent。卖可验证闭环，不卖自主度。</p>
     </section>
 
     <section class="card">
       <h2>技术说明 · API 接入点</h2>
       <p style="font-size:13px">页面内所有模拟返回集中在代码的 <span class="mono">MOCK_LAYER</span> 层。正式接入时替换为：</p>
       <div class="api-box">Authorization: Bearer &lt;Access Secret&gt;<br><em>GET</em> /api/v1/content/zhihu_search<br><em>GET</em> /api/v1/content/global_search<br><em>POST</em> /knowledge/*（私有知识库）</div>
-      <p class="small" style="margin-top:8px">密钥走环境变量，不进仓库。选手免费额度：知乎搜索 5000 次/天（以官方文档为准）。</p>
+      <p class="small" style="margin-top:8px">密钥走环境变量，不进仓库。</p>
     </section>
   </aside>
 
@@ -314,7 +313,7 @@ mark.loc{background:#fef08a;color:#713f12;padding:1px 4px;border-radius:4px;font
 
     <section class="card" id="qualityCard">
       <h2>质量面板 · 评测与成本</h2>
-      <p class="small" style="margin-top:-6px">调研：质量是 Agent 第一障碍（32%），89% 有可观测性却仅 37.3% 做在线评测。这里每份草稿都出分、出成本、低分自动接管。</p>
+      <p class="small" style="margin-top:-6px">每份草稿都出分、出成本，低分自动进人工接管队列。</p>
       <div class="qrow"><span>字段完整度</span><span id="qFieldVal">—</span></div><div class="qbar"><i id="qFieldBar" style="width:0%"></i></div>
       <div class="qrow"><span>护栏通过率</span><span id="qGuardVal">—</span></div><div class="qbar"><i id="qGuardBar" style="width:0%"></i></div>
       <div class="qrow"><span>出处覆盖率</span><span id="qSourceVal">—</span></div><div class="qbar"><i id="qSourceBar" style="width:0%"></i></div>
@@ -326,9 +325,9 @@ mark.loc{background:#fef08a;color:#713f12;padding:1px 4px;border-radius:4px;font
 
     <section class="card" style="padding:0;overflow:hidden;border:none;background:transparent">
       <div class="success-box">
-        <div class="small" style="color:inherit;opacity:.8">按成功任务计费 · SUCCESS-BASED · DEMO 模拟计费</div>
+        <div class="small" style="color:inherit;opacity:.8">任务计费 · 试点</div>
         <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:6px"><b id="successCount">0</b><span>个成功任务</span><span style="margin-left:auto;font-weight:900" id="successMoney">试点定价待定</span></div>
-        <p style="font-size:13px;margin:8px 0 0;line-height:1.6"><b>成功才收费：按成功任务计费</b><br>护栏全过 + 必填字段齐 = 1 个成功任务；不成功不计费。固定订阅在 Agent 4–15× token 下容易毛利倒挂，按成功计费把成本与交付对齐。</p>
+        <p style="font-size:13px;margin:8px 0 0;line-height:1.6"><b>按成功任务计费</b><br>护栏全部通过且必填字段齐全的草稿记为 1 个成功任务，未通过的不计费。</p>
       </div>
     </section>
     <section class="card">
@@ -347,7 +346,6 @@ mark.loc{background:#fef08a;color:#713f12;padding:1px 4px;border-radius:4px;font
 <footer>
   <div class="card">
     工作台模拟演示 · 轻量化 Web 工作台 + 自动化工作流。本页数据均为模拟，已标注 Demo。
-    <div style="margin-top:8px">AI 出海工作台 · 知乎黑客松 S3 参赛 Demo · 形态：自动化工作流 + 轻量 Web 工作台（不做 App，嵌进邮箱/WhatsApp 等既有渠道）</div>
   </div>
 </footer>
 
